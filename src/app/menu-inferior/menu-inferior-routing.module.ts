@@ -19,6 +19,11 @@ const routes: Routes = [
           .then(m => m.ConsultasPageModule)
       },
       {
+        path: 'perfil',
+        loadChildren: () => import('../perfil/perfil.module')
+          .then(m => m.PerfilPageModule)
+      },
+      {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full'

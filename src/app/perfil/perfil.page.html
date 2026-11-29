@@ -1,0 +1,191 @@
+<ion-content class="perfil-content" [fullscreen]="true">
+
+  <div class="page-header">
+    <span class="eyebrow">MINHA CONTA</span>
+    <h1>Meu perfil</h1>
+    <p>Seus dados, em um só lugar.</p>
+  </div>
+
+  <div class="main-body">
+
+    <div class="status-feedback" *ngIf="carregando()">
+      <p>Carregando seus dados...</p>
+    </div>
+
+    <div class="error-feedback" *ngIf="!carregando() && erroCarregamento()">
+      <p>{{ erroCarregamento() }}</p>
+      <button class="btn-retry" (click)="carregarPerfil()">Tentar novamente</button>
+    </div>
+
+    <ng-container *ngIf="!carregando() && !erroCarregamento()">
+      <div class="identity-card">
+        <div class="avatar-square">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="identity-info">
+          <h2>{{ usuario().nome }}</h2>
+          <div class="status-line">
+            <span class="green-dot"></span>
+            <span>{{ usuario().subtitulo }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="success-banner" *ngIf="mensagemSucesso()">
+        <span>{{ mensagemSucesso() }}</span>
+      </div>
+
+      <ng-container *ngIf="!editando()">
+        <button class="btn-edit-outline" (click)="abrirEdicao()">
+          <ion-icon name="pencil-outline"></ion-icon>
+          <span>Editar dados pessoais</span>
+        </button>
+
+        <div class="section-card">
+          <div class="card-header-row">
+            <div class="card-title">
+              <ion-icon name="clipboard-outline"></ion-icon>
+              <span>Dados pessoais</span>
+            </div>
+            <span class="protected-badge">CPF protegido</span>
+          </div>
+
+          <div class="field-block border-bottom">
+            <small>Nome completo</small>
+            <strong>{{ usuario().nome }}</strong>
+          </div>
+
+          <div class="two-cols-row">
+            <div class="field-block">
+              <small>CPF</small>
+              <strong>{{ usuario().cpf }}</strong>
+            </div>
+            <div class="field-block">
+              <small>Data de nascimento</small>
+              <strong>{{ usuario().dataNascimento }}</strong>
+            </div>
+          </div>
+
+          <div class="privacy-note">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            <span>CPF parcialmente oculto para sua privacidade.</span>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header-row">
+            <div class="card-title">
+              <ion-icon name="call-outline"></ion-icon>
+              <span>Contato e localização</span>
+            </div>
+          </div>
+
+          <div class="field-block border-bottom">
+            <small>Telefone</small>
+            <strong>{{ usuario().telefone }}</strong>
+          </div>
+
+          <div class="field-block border-bottom">
+            <small>E-mail</small>
+            <strong>{{ usuario().email }}</strong>
+          </div>
+
+          <div class="field-block">
+            <small>Cidade de origem</small>
+            <strong>{{ usuario().cidade }}</strong>
+          </div>
+        </div>
+
+        <button class="btn-logout" [disabled]="saindo()" (click)="sairDaConta()">
+          <ion-icon name="log-out-outline"></ion-icon>
+          <span>{{ saindo() ? 'Saindo...' : 'Sair da conta' }}</span>
+        </button>
+      </ng-container>
+
+      <div class="section-card edit-card" *ngIf="editando()">
+        <div class="edit-header">
+          <h2>Editar dados pessoais</h2>
+          <p>Mantenha seus dados atualizados para facilitar seu atendimento.</p>
+        </div>
+
+        <div class="cpf-locked-box">
+          <small>CPF</small>
+          <strong>{{ usuario().cpf }}</strong>
+          <span>Parcialmente oculto por segurança. O CPF não pode ser alterado aqui.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="nomeCompleto">Nome completo</label>
+          <input
+            id="nomeCompleto"
+            type="text"
+            class="form-input"
+            [value]="formEdicao().nome"
+            (input)="editarCampo('nome', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="dataNascimento">Data de nascimento</label>
+          <input
+            id="dataNascimento"
+            type="date"
+            class="form-input"
+            [value]="formEdicao().dataNascimentoIso"
+            (input)="editarCampo('dataNascimentoIso', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="telefone">Telefone</label>
+          <input
+            id="telefone"
+            type="tel"
+            class="form-input"
+            [value]="formEdicao().telefone"
+            (input)="onInputTelefoneEdicao($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="emailPaciente">E-mail</label>
+          <input
+            id="emailPaciente"
+            type="email"
+            class="form-input"
+            [value]="formEdicao().email"
+            (input)="editarCampo('email', $any($event.target).value)"
+          />
+          <small class="field-helper">Se alterar o e-mail, use o novo endereço no próximo login.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="cidadeOrigem">Cidade de origem</label>
+          <input
+            id="cidadeOrigem"
+            type="text"
+            class="form-input"
+            [value]="formEdicao().cidadeOrigem"
+            (input)="editarCampo('cidadeOrigem', $any($event.target).value)"
+          />
+        </div>
+
+        <p class="inline-error" *ngIf="erroEdicao()">{{ erroEdicao() }}</p>
+
+        <button class="btn-save-primary" [disabled]="salvando()" (click)="salvarAlteracoes()">
+          <span>{{ salvando() ? 'Salvando...' : 'Salvar alterações' }}</span>
+        </button>
+
+        <button class="btn-cancel-secondary" [disabled]="salvando()" (click)="cancelarEdicao()">
+          <span>Cancelar</span>
+        </button>
+
+        <p class="save-footnote">As alterações só são salvas ao confirmar.</p>
+      </div>
+
+      <p class="mvp-caption">Conecta Saúde PE · Conta do paciente</p>
+    </ng-container>
+
+  </div>
+
+</ion-content>

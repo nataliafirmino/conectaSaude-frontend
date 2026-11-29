@@ -26,7 +26,11 @@ const routes: Routes = [
     path: '',
     loadChildren: () => import('./menu-inferior/menu-inferior.module')
       .then(m => m.MenuInferiorPageModule)
+  },  {
+    path: 'perfil',
+    loadChildren: () => import('./perfil/perfil.module').then( m => m.PerfilPageModule)
   }
+
 ];
 
 @NgModule({
