@@ -1,10 +1,6 @@
-
 import { Component, computed, signal } from '@angular/core';
 import { ToastController } from '@ionic/angular';
-import {
-  ConsultaService,
-  ConsultaResponse
-} from '../../services/consulta.service';
+import { ConsultaService, ConsultaResponse} from '../../services/consulta.service';
 
 export type StatusAgendamentoAdmin =
   | 'Pendente'
@@ -49,7 +45,6 @@ export interface AgendamentoAdminMock {
   standalone: false,
 })
 export class AgendamentosPage {
-
   // Filtros
   readonly termoBusca = signal<string>('');
   readonly hospitalSelecionado = signal<string>('TODOS');
@@ -84,7 +79,7 @@ export class AgendamentosPage {
   carregarAgendamentos() {
     this.consultaService.listarTodas().subscribe({
       next: (resposta) => {
-        const listaConvertida = resposta.map((consulta) =>
+        const listaConvertida = (resposta ?? []).map((consulta) =>
           this.converterConsulta(consulta)
         );
 
@@ -97,11 +92,19 @@ export class AgendamentosPage {
     });
   }
 
+  // Normaliza texto para busca no front (remove acentos e padroniza caixa)
+  private normalizarTexto(valor: string | undefined | null): string {
+    return (valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
   // Converte os dados do backend para o formato utilizado no HTML
   private converterConsulta(
     consulta: ConsultaResponse
   ): AgendamentoAdminMock {
-
     const paciente =
       consulta.nomePaciente ||
       consulta.paciente?.nome ||
@@ -135,8 +138,9 @@ export class AgendamentosPage {
       'Consulta'
     ).toUpperCase();
 
-    const tipo: 'Consulta' | 'Exame' =
-      tipoOriginal.includes('EXAME') ? 'Exame' : 'Consulta';
+    const tipo: 'Consulta' | 'Exame' = tipoOriginal.includes('EXAME')
+      ? 'Exame'
+      : 'Consulta';
 
     const dataHora = consulta.dataHora || '';
 
@@ -148,9 +152,7 @@ export class AgendamentosPage {
       consulta.horaAgendamento ||
       (dataHora.includes('T') ? dataHora.split('T')[1] : '');
 
-    const hora = horaOriginal
-      ? horaOriginal.substring(0, 5)
-      : '--:--';
+    const hora = horaOriginal ? horaOriginal.substring(0, 5) : '--:--';
 
     const dataFormatada = this.formatarData(dataIso);
 
@@ -276,7 +278,6 @@ export class AgendamentosPage {
 
   // Opções disponíveis para cada status
   opcoesStatus(item: AgendamentoAdminMock): OpcaoStatus[] {
-
     if (item.status === 'Pendente') {
       return [
         {
@@ -327,7 +328,6 @@ export class AgendamentosPage {
 
   // Aplica a alteração de status pela API
   aplicarAlteracao(item: AgendamentoAdminMock) {
-
     const novoStatus = this.statusSelecionado();
 
     if (!novoStatus || this.salvandoAlteracao()) {
@@ -348,9 +348,7 @@ export class AgendamentosPage {
     this.salvandoAlteracao.set(true);
 
     this.consultaService.atualizarStatus(item.id, novoStatus).subscribe({
-
       next: (resposta) => {
-
         const statusAtualizado = this.converterStatus(resposta.status);
 
         // Atualiza a lista principal
@@ -390,21 +388,17 @@ export class AgendamentosPage {
 
         this.salvandoAlteracao.set(false);
       },
-
     });
   }
 
   // Confirma um agendamento diretamente pelo card
   async confirmarAgendamento(item: AgendamentoAdminMock) {
-
     if (item.status !== 'Pendente') {
       return;
     }
 
     this.consultaService.atualizarStatus(item.id, 'CONFIRMADA').subscribe({
-
       next: (resposta) => {
-
         this.agendamentos.update((lista) =>
           lista.map((agendamento) =>
             agendamento.id === item.id
@@ -425,7 +419,6 @@ export class AgendamentosPage {
         console.error('Erro ao confirmar agendamento:', erro);
         this.mostrarToast('Não foi possível confirmar o agendamento.');
       },
-
     });
   }
 
@@ -448,9 +441,7 @@ export class AgendamentosPage {
   });
 
   // Contadores
-  readonly totalTodos = computed(
-    () => this.agendamentos().length
-  );
+  readonly totalTodos = computed(() => this.agendamentos().length);
 
   readonly totalPendentes = computed(
     () => this.agendamentos().filter((a) => a.status === 'Pendente').length
@@ -468,17 +459,15 @@ export class AgendamentosPage {
     () => this.agendamentos().filter((a) => a.status === 'Cancelado').length
   );
 
-  // Filtra os agendamentos
+  // Filtra os agendamentos no front (inclui busca por paciente, protocolo e cidade sem acento)
   readonly agendamentosFiltrados = computed(() => {
-
-    const busca = this.termoBusca().trim().toLowerCase();
+    const busca = this.normalizarTexto(this.termoBusca());
     const hosp = this.hospitalSelecionado();
     const prof = this.profissionalSelecionado();
     const data = this.dataFiltro().trim();
     const status = this.filtroStatus();
 
     return this.agendamentos().filter((item) => {
-
       if (status !== 'TODOS' && item.status !== status) {
         return false;
       }
@@ -496,9 +485,9 @@ export class AgendamentosPage {
       }
 
       if (busca) {
-        const matchPaciente = item.paciente.toLowerCase().includes(busca);
-        const matchProtocolo = item.protocolo.toLowerCase().includes(busca);
-        const matchCidade = item.cidade.toLowerCase().includes(busca);
+        const matchPaciente = this.normalizarTexto(item.paciente).includes(busca);
+        const matchProtocolo = this.normalizarTexto(item.protocolo).includes(busca);
+        const matchCidade = this.normalizarTexto(item.cidade).includes(busca);
 
         return matchPaciente || matchProtocolo || matchCidade;
       }

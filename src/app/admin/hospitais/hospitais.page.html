@@ -1,3 +1,5 @@
+<app-header backButtonText="Voltar" iconName="arrow-back-outline"></app-header>
+
 <ion-content class="admin-hospitais-content" [fullscreen]="true">
   <header class="top-header">
     <div class="brand-box">
@@ -8,13 +10,6 @@
         <strong>Conecta Saúde</strong>
         <span>PE</span>
       </div>
-    </div>
-
-    <div class="header-actions">
-      <button type="button" class="help-btn" aria-label="Ajuda">
-        <ion-icon name="help-circle-outline"></ion-icon>
-      </button>
-      <div class="avatar-pill">AS</div>
     </div>
   </header>
 
@@ -29,12 +24,6 @@
       <ion-icon slot="start" name="add-outline"></ion-icon>
       Cadastrar hospital
     </ion-button>
-
-    <div class="search-card">
-      <ion-icon name="search-outline"></ion-icon>
-      <input type="text" [ngModel]="termoBusca()" (ngModelChange)="termoBusca.set($event)"
-        placeholder="Buscar por nome ou endereço..." />
-    </div>
 
     <div class="status-tabs">
       <button type="button" class="status-tab" [class.active]="filtroStatus() === 'TODOS'"
@@ -97,11 +86,6 @@
           <div class="metric-item">
             <ion-icon name="medkit-outline"></ion-icon>
             <span>{{ hospital.totalMedicos }} médicos</span>
-          </div>
-
-          <div class="metric-item">
-            <ion-icon name="calendar-outline"></ion-icon>
-            <span>{{ hospital.ativosNaAgenda }} ativos na agenda</span>
           </div>
         </div>
       </article>

@@ -82,6 +82,7 @@ export class HomePage implements OnInit {
   readonly carregando = signal<boolean>(true);
   readonly erroCarregamento = signal<string>('');
   readonly nomeAdmin = signal<string>('Administrador');
+  readonly saindo = signal<boolean>(false);
 
   readonly metricas = signal({
     agendamentos: 0,
@@ -326,6 +327,30 @@ export class HomePage implements OnInit {
       position: 'bottom',
     });
     await toast.present();
+  }
+
+  async sair() {
+    if (this.saindo()) {
+      return;
+    }
+
+    const confirmar = confirm('Deseja realmente sair da área administrativa?');
+    if (!confirmar) {
+      return;
+    }
+
+    this.saindo.set(true);
+    this.authService.logout().subscribe({
+      next: async () => {
+        this.saindo.set(false);
+        await this.mostrarToast('Sessão encerrada.');
+        this.router.navigate(['/admin/login']);
+      },
+      error: async () => {
+        this.saindo.set(false);
+        this.router.navigate(['/admin/login']);
+      },
+    });
   }
 
   irParaAgenda() {

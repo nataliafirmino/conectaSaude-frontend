@@ -1,3 +1,5 @@
+<app-header backButtonText="Voltar" iconName="arrow-back-outline"></app-header>
+
 <ion-content class="admin-medicos-content" [fullscreen]="true">
   <!-- Topo -->
   <header class="top-header">
@@ -23,16 +25,6 @@
       <ion-icon slot="start" name="add-outline"></ion-icon>
       Cadastrar médico
     </ion-button>
-
-    <!-- Busca -->
-    <div class="search-card">
-      <ion-icon name="search-outline"></ion-icon>
-      <input
-        type="text"
-        [ngModel]="termoBusca()"
-        (ngModelChange)="termoBusca.set($event)"
-        placeholder="Buscar nome, CRM ou especialidade..." />
-    </div>
 
     <!-- Filtro por hospital -->
     <div class="filter-select-card">

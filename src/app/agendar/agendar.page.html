@@ -111,12 +111,6 @@
     <div *ngIf="etapaAtual() === 2" class="step-section">
       <span class="step-tag">ETAPA 2 DE 5</span>
 
-      <div class="search-box">
-        <ion-icon name="search-outline"></ion-icon>
-        <input type="text" [ngModel]="buscaHospital()" (ngModelChange)="buscaHospital.set($event)"
-          placeholder="Buscar hospital em Recife">
-      </div>
-
       <p *ngIf="carregando()">Carregando unidades...</p>
       <p *ngIf="!carregando() && hospitaisFiltrados().length === 0">Nenhuma unidade ativa encontrada.</p>
 

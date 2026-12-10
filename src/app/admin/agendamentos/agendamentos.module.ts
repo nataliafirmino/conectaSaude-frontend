@@ -8,12 +8,15 @@ import { AgendamentosPageRoutingModule } from './agendamentos-routing.module';
 
 import { AgendamentosPage } from './agendamentos.page';
 
+import {ComponentsModule} from "../../components/components.module";
+
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    AgendamentosPageRoutingModule
+    AgendamentosPageRoutingModule,
+    ComponentsModule
   ],
   declarations: [AgendamentosPage]
 })

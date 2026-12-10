@@ -20,6 +20,16 @@
       >
         <ion-icon name="refresh-outline"></ion-icon>
       </button>
+
+      <button
+        type="button"
+        class="help-btn"
+        aria-label="Sair da conta"
+        [disabled]="saindo()"
+        (click)="sair()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </button>
+
     </div>
   </header>
 

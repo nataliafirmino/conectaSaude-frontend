@@ -8,12 +8,15 @@ import { HospitaisPageRoutingModule } from './hospitais-routing.module';
 
 import { HospitaisPage } from './hospitais.page';
 
+import {ComponentsModule} from "../../components/components.module";
+
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    HospitaisPageRoutingModule
+    HospitaisPageRoutingModule, 
+    ComponentsModule
   ],
   declarations: [HospitaisPage]
 })

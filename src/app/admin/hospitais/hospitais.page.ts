@@ -1,5 +1,9 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ActionSheetController, ToastController } from '@ionic/angular';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 import { HospitalDTO, HospitalService } from '../../services/hospital.service';
 
 export type FiltroStatusHospital = 'TODOS' | 'ATIVOS' | 'INATIVOS';
@@ -12,8 +16,22 @@ export interface HospitalAdminItem {
   email?: string;
   especialidades: string[];
   totalMedicos: number;
-  ativosNaAgenda: number;
   ativo: boolean;
+}
+
+interface MedicoResumo {
+  id?: number;
+  ativo?: boolean;
+  idHospital?: number;
+  hospitaisIds?: number[];
+  hospital?: { id?: number };
+}
+
+interface ConsultaResumo {
+  id?: number;
+  status?: string;
+  idHospital?: number;
+  hospital?: { id?: number };
 }
 
 const ESPECIALIDADES_PADRAO: string[] = [
@@ -33,6 +51,8 @@ const ESPECIALIDADES_PADRAO: string[] = [
   standalone: false,
 })
 export class HospitaisPage implements OnInit {
+  private readonly apiUrl = environment.apiUrl;
+
   readonly termoBusca = signal<string>('');
   readonly filtroStatus = signal<FiltroStatusHospital>('TODOS');
   readonly carregando = signal<boolean>(false);
@@ -50,6 +70,8 @@ export class HospitaisPage implements OnInit {
   readonly tentouSalvarModal = signal<boolean>(false);
 
   readonly hospitais = signal<HospitalAdminItem[]>([]);
+  private medicosCache: MedicoResumo[] = [];
+  private consultasCache: ConsultaResumo[] = [];
 
   readonly totalTodos = computed(() => this.hospitais().length);
   readonly totalAtivos = computed(() => this.hospitais().filter((h) => h.ativo).length);
@@ -76,6 +98,7 @@ export class HospitaisPage implements OnInit {
   });
 
   constructor(
+    private http: HttpClient,
     private hospitalService: HospitalService,
     private actionSheetCtrl: ActionSheetController,
     private toastCtrl: ToastController
@@ -99,25 +122,62 @@ export class HospitaisPage implements OnInit {
     await toast.present();
   }
 
-  private mapearDtoParaItem(dto: HospitalDTO): HospitalAdminItem {
+  private isConsultaAtiva(status?: string): boolean {
+    const s = (status || '').toUpperCase();
+    return s.includes('PEND') || s === 'AGENDADA' || s.includes('CONF');
+  }
+
+  private mapearDtoParaItem(
+    dto: HospitalDTO,
+    medicos: MedicoResumo[] = this.medicosCache,
+    consultas: ConsultaResumo[] = this.consultasCache
+  ): HospitalAdminItem {
+    const hospitalId = dto.id ?? 0;
+
+    const medicosVinculados = medicos.filter((m) => {
+      if (m.idHospital === hospitalId || m.hospital?.id === hospitalId) {
+        return true;
+      }
+      return Array.isArray(m.hospitaisIds) && m.hospitaisIds.includes(hospitalId);
+    });
+
+    const consultasAtivasNaUnidade = consultas.filter((c) => {
+      const idHosp = c.idHospital ?? c.hospital?.id;
+      return idHosp === hospitalId && this.isConsultaAtiva(c.status);
+    }).length;
+
     return {
-      id: dto.id ?? 0,
+      id: hospitalId,
       nome: dto.nome,
       endereco: dto.endereco,
       telefone: dto.telefone,
       email: dto.email,
       especialidades: dto.especialidades ?? [],
-      totalMedicos: 0,
-      ativosNaAgenda: 0,
+      totalMedicos: medicosVinculados.length,
       ativo: dto.ativo ?? true,
     };
   }
 
   carregarHospitais() {
     this.carregando.set(true);
-    this.hospitalService.listar().subscribe({
-      next: (lista) => {
-        const itens = (lista ?? []).map((dto) => this.mapearDtoParaItem(dto));
+    const opts = { withCredentials: true };
+
+    forkJoin({
+      hospitais: this.hospitalService.listar(),
+      medicos: this.http
+        .get<MedicoResumo[]>(`${this.apiUrl}/medico`, opts)
+        .pipe(catchError(() => of([] as MedicoResumo[]))),
+      consultas: this.http
+        .get<ConsultaResumo[]>(`${this.apiUrl}/consulta`, opts)
+        .pipe(catchError(() => of([] as ConsultaResumo[]))),
+    }).subscribe({
+      next: ({ hospitais, medicos, consultas }) => {
+        this.medicosCache = medicos ?? [];
+        this.consultasCache = consultas ?? [];
+
+        const itens = (hospitais ?? []).map((dto) =>
+          this.mapearDtoParaItem(dto, this.medicosCache, this.consultasCache)
+        );
         this.hospitais.set(itens);
         this.carregando.set(false);
       },
