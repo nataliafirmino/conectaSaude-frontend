@@ -1,0 +1,262 @@
+<ion-content class="admin-home-content" [fullscreen]="true">
+  <!-- Topo -->
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <strong>Conecta Saúde</strong>
+        <span>PE</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="help-btn"
+        aria-label="Atualizar dados"
+        (click)="carregarDadosHome()"
+      >
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <!-- Saudação e título -->
+    <div class="greeting-block">
+      <p class="greeting-text">Olá, {{ nomeAdmin() }}. Vamos cuidar da sua rede?</p>
+      <h1>Visão geral</h1>
+      <p class="subtitle-text">Uma rede organizada aproxima o cuidado de quem mais precisa.</p>
+    </div>
+
+    <!-- Carregando -->
+    <div *ngIf="carregando()" class="status-feedback">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Carregando indicadores da rede...</p>
+    </div>
+
+    <!-- Erro -->
+    <div *ngIf="!carregando() && erroCarregamento()" class="error-feedback">
+      <p>{{ erroCarregamento() }}</p>
+      <button type="button" class="link-action" (click)="carregarDadosHome()">
+        Tentar novamente
+      </button>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <ng-container *ngIf="!carregando() && !erroCarregamento()">
+      <!-- Grid 2x2 de métricas -->
+      <section class="metrics-grid">
+        <button type="button" class="metric-card" (click)="irParaAgenda()">
+          <div class="metric-top">
+            <span class="metric-label">Agendamentos</span>
+            <span class="metric-icon blue">
+              <ion-icon name="calendar-outline"></ion-icon>
+            </span>
+          </div>
+          <strong class="metric-value">{{ metricas().agendamentos }}</strong>
+          <div class="metric-bottom">
+            <span>Total na rede</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </div>
+        </button>
+
+        <button type="button" class="metric-card" (click)="irParaAgenda()">
+          <div class="metric-top">
+            <span class="metric-label">Aguardando confirmação</span>
+            <span class="metric-icon amber">
+              <ion-icon name="time-outline"></ion-icon>
+            </span>
+          </div>
+          <strong class="metric-value">
+            {{
+              metricas().aguardandoConfirmacao < 10
+                ? '0' + metricas().aguardandoConfirmacao
+                : metricas().aguardandoConfirmacao
+            }}
+          </strong>
+          <div class="metric-bottom">
+            <span>Atendimentos para revisar</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </div>
+        </button>
+
+        <button type="button" class="metric-card" (click)="irParaHospitais()">
+          <div class="metric-top">
+            <span class="metric-label">Hospitais ativos</span>
+            <span class="metric-icon green">
+              <ion-icon name="business-outline"></ion-icon>
+            </span>
+          </div>
+          <strong class="metric-value">
+            {{
+              metricas().hospitaisAtivos < 10
+                ? '0' + metricas().hospitaisAtivos
+                : metricas().hospitaisAtivos
+            }}
+          </strong>
+          <div class="metric-bottom">
+            <span>{{ metricas().totalHospitais }} unidades cadastradas</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </div>
+        </button>
+
+        <button type="button" class="metric-card" (click)="irParaMedicos()">
+          <div class="metric-top">
+            <span class="metric-label">Médicos ativos</span>
+            <span class="metric-icon purple">
+              <ion-icon name="medkit-outline"></ion-icon>
+            </span>
+          </div>
+          <strong class="metric-value">
+            {{
+              metricas().medicosAtivos < 10
+                ? '0' + metricas().medicosAtivos
+                : metricas().medicosAtivos
+            }}
+          </strong>
+          <div class="metric-bottom">
+            <span>{{ metricas().totalMedicos }} profissionais na rede</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </div>
+        </button>
+      </section>
+
+      <!-- Próximos atendimentos -->
+      <section class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h2>Próximos atendimentos</h2>
+            <p class="section-subtitle">Acompanhamento em tempo real</p>
+          </div>
+          <button type="button" class="link-action" (click)="irParaAgenda()">
+            <span>Ver todos</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="appointment-highlight" *ngIf="proximoAtendimento() as prox">
+          <div class="appt-top">
+            <div class="appt-patient">
+              <div class="patient-initials">{{ prox.iniciais }}</div>
+              <h3 class="appt-patient-name">{{ prox.paciente }}</h3>
+            </div>
+
+            <span class="pending-pill">
+              <span class="dot"></span>
+              {{ prox.status }}
+            </span>
+          </div>
+
+          <span class="appt-city">{{ prox.cidade }}</span>
+
+          <p class="appt-spec">{{ prox.especialidadeETipo }}</p>
+          <p class="appt-hospital">{{ prox.hospital }}</p>
+
+          <div class="appt-datetime">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ prox.dataCurta }} &nbsp;·&nbsp; {{ prox.hora }}</span>
+          </div>
+        </div>
+
+        <p class="section-subtitle" *ngIf="!proximoAtendimento()">
+          Nenhum atendimento pendente no momento.
+        </p>
+      </section>
+
+      <!-- Acesso rápido -->
+      <section class="section-card">
+        <h2>Acesso rápido</h2>
+
+        <div class="quick-actions-list">
+          <button type="button" class="quick-action-item" (click)="acaoCadastroHospital()">
+            <span class="quick-icon">
+              <ion-icon name="business-outline"></ion-icon>
+            </span>
+            <div class="quick-texts">
+              <strong>Cadastrar hospital</strong>
+              <span>Adicione uma unidade à rede</span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+
+          <button type="button" class="quick-action-item" (click)="acaoCadastroMedico()">
+            <span class="quick-icon">
+              <ion-icon name="medkit-outline"></ion-icon>
+            </span>
+            <div class="quick-texts">
+              <strong>Cadastrar médico</strong>
+              <span>Vincule um novo profissional</span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+
+          <button type="button" class="quick-action-item" (click)="irParaAgenda()">
+            <span class="quick-icon">
+              <ion-icon name="clipboard-outline"></ion-icon>
+            </span>
+            <div class="quick-texts">
+              <strong>Revisar pendências</strong>
+              <span>{{ metricas().aguardandoConfirmacao }} agendamentos aguardando</span>
+            </div>
+            <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+          </button>
+        </div>
+      </section>
+
+      <!-- Situação da agenda -->
+      <section class="section-card">
+        <h2>Situação da agenda</h2>
+
+        <div class="agenda-status-list">
+          <div class="agenda-status-row" *ngFor="let item of situacaoAgenda()">
+            <div class="row-labels">
+              <span class="status-name">{{ item.status }}</span>
+              <span class="status-metric">
+                <strong>{{ item.quantidade }}</strong> ({{ item.percentual }}%)
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="item.percentual"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sua rede de atendimento -->
+      <section class="section-card">
+        <h2>Sua rede de atendimento</h2>
+        <p class="section-subtitle">Unidades cadastradas na rede</p>
+
+        <button type="button" class="link-action manage-link" (click)="irParaHospitais()">
+          <span>Gerenciar unidades</span>
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
+
+        <div class="network-units-list">
+          <div
+            class="unit-mini-card"
+            *ngFor="let unit of unidadesRede()"
+            (click)="irParaHospitais()"
+          >
+            <div class="unit-mini-icon">
+              <ion-icon name="business-outline"></ion-icon>
+            </div>
+            <div class="unit-mini-info">
+              <h3>{{ unit.nome }}</h3>
+              <span class="unit-bairro">{{ unit.bairro }}</span>
+              <span class="unit-doctors">{{ unit.medicosAtivos }} médicos ativos</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- Rodapé institucional -->
+    <footer class="home-footer-note">
+      <p>Conecta Saúde PE · Gestão da rede de atendimento</p>
+    </footer>
+  </div>
+</ion-content>

@@ -1,0 +1,169 @@
+<ion-content class="admin-register-content" [fullscreen]="true">
+  <!-- Barra superior -->
+  <div class="top-bar">
+    <button type="button" class="back-btn" (click)="voltarParaPaciente()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+      <span>Área do paciente</span>
+    </button>
+
+    <div class="team-badge">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <span>EQUIPE</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho e marca -->
+  <div class="hero-section">
+    <div class="brand-row">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Conecta Saúde</span>
+        <span class="brand-uf">PE</span>
+      </div>
+    </div>
+
+    <h1>Área administrativa</h1>
+    <p class="hero-subtitle">
+      Gestão da rede de atendimento<br />
+      do Conecta Saúde PE.
+    </p>
+  </div>
+
+  <!-- Card principal -->
+  <div class="auth-card">
+    <!-- Seletor Entrar / Cadastrar -->
+    <div class="mode-switcher">
+      <button
+        type="button"
+        class="mode-tab"
+        [class.active]="modo === 'entrar'"
+        (click)="irParaLoginAdmin()">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <span>Entrar</span>
+      </button>
+
+      <button
+        type="button"
+        class="mode-tab active">
+        <ion-icon name="person-outline"></ion-icon>
+        <span>Cadastrar</span>
+      </button>
+    </div>
+
+    <div class="card-heading">
+      <h2>Cadastro da equipe</h2>
+      <p>Preencha seus dados para solicitar acesso.</p>
+    </div>
+
+    <form [formGroup]="cadastroAdminForm" (ngSubmit)="cadastrar()">
+      <div class="input-group">
+        <label>Nome completo</label>
+        <ion-item lines="none" class="custom-input" [class.input-error]="campoInvalido('nome')">
+          <ion-input
+            formControlName="nome"
+            type="text"
+            placeholder="Digite seu nome completo">
+          </ion-input>
+        </ion-item>
+        <small *ngIf="campoInvalido('nome')" class="field-error">Informe seu nome completo.</small>
+      </div>
+
+      <div class="input-group">
+        <label>E-mail institucional</label>
+        <ion-item lines="none" class="custom-input" [class.input-error]="campoInvalido('email')">
+          <ion-input
+            formControlName="email"
+            type="email"
+            placeholder="nome@instituicao.com.br">
+          </ion-input>
+        </ion-item>
+        <small *ngIf="campoInvalido('email')" class="field-error">Informe um e-mail institucional válido.</small>
+      </div>
+
+      <div class="input-group">
+        <label>Hospital ou instituição</label>
+        <ion-item lines="none" class="custom-input" [class.input-error]="campoInvalido('instituicao')">
+          <ion-select
+            formControlName="instituicao"
+            interface="popover"
+            placeholder="Selecione sua instituição">
+            <ion-select-option *ngFor="let hosp of instituicoes" [value]="hosp">
+              {{ hosp }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+        <small *ngIf="campoInvalido('instituicao')" class="field-error">Selecione uma instituição.</small>
+      </div>
+
+      <div class="input-group">
+        <label>Senha</label>
+        <ion-item lines="none" class="custom-input" [class.input-error]="campoInvalido('senha')">
+          <ion-input
+            formControlName="senha"
+            [type]="mostrarSenha ? 'text' : 'password'"
+            placeholder="Crie uma senha">
+          </ion-input>
+          <ion-icon
+            slot="end"
+            [name]="mostrarSenha ? 'eye-off-outline' : 'eye-outline'"
+            (click)="mostrarSenha = !mostrarSenha"
+            class="password-toggle-icon">
+          </ion-icon>
+        </ion-item>
+        <small *ngIf="campoInvalido('senha')" class="field-error">A senha deve ter pelo menos 8 caracteres.</small>
+        <small *ngIf="!campoInvalido('senha')" class="input-hint">Use pelo menos 8 caracteres.</small>
+      </div>
+
+      <div class="input-group">
+        <label>Confirme sua senha</label>
+        <ion-item
+          lines="none"
+          class="custom-input"
+          [class.input-error]="campoInvalido('confirmarSenha') || senhasNaoCoincidem()">
+          <ion-input
+            formControlName="confirmarSenha"
+            [type]="mostrarConfirmarSenha ? 'text' : 'password'"
+            placeholder="Crie uma senha">
+          </ion-input>
+          <ion-icon
+            slot="end"
+            [name]="mostrarConfirmarSenha ? 'eye-off-outline' : 'eye-outline'"
+            (click)="mostrarConfirmarSenha = !mostrarConfirmarSenha"
+            class="password-toggle-icon">
+          </ion-icon>
+        </ion-item>
+        <small *ngIf="campoInvalido('confirmarSenha')" class="field-error">Confirme sua senha (mínimo 8 caracteres).</small>
+        <small *ngIf="!campoInvalido('confirmarSenha') && senhasNaoCoincidem()" class="field-error">
+          As senhas não coincidem.
+        </small>
+        <small *ngIf="!campoInvalido('confirmarSenha') && !senhasNaoCoincidem()" class="input-hint">
+          Use pelo menos 8 caracteres.
+        </small>
+      </div>
+
+      <div class="auth-note">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <span>O acesso administrativo deverá ser autorizado pela equipe responsável.</span>
+      </div>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="submit-button"
+        [disabled]="enviando">
+        {{ enviando ? 'Enviando...' : 'Cadastrar' }}
+      </ion-button>
+    </form>
+
+    <div class="switch-footer">
+      Já tem cadastro?
+      <a href="#" (click)="$event.preventDefault(); irParaLoginAdmin()">Entrar</a>
+    </div>
+
+    <div class="bottom-caption">
+      Conecta Saúde PE &nbsp;·&nbsp; Acesso da equipe
+    </div>
+  </div>
+</ion-content>

@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
-import {ConsultaResponse, ConsultaService, HospitalItem, MedicoItem} from '../services/consulta.service';
+import { ConsultaResponse, ConsultaService, HospitalItem, MedicoItem } from '../services/consulta.service';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -12,6 +12,7 @@ import { AuthService } from '../services/auth.service';
 })
 export class AgendarPage implements OnInit {
   readonly etapaAtual = signal<number>(1);
+  readonly etapaExame = signal<boolean>(false);
   readonly carregando = signal<boolean>(false);
   readonly confirmando = signal<boolean>(false);
   readonly buscaHospital = signal<string>('');
@@ -39,6 +40,8 @@ export class AgendarPage implements OnInit {
     tipo: 'Consulta médica',
     especialidade: '',
     especialidadeDesc: '',
+    exame: '',
+    exameDesc: '',
     idHospital: null as number | null,
     hospital: '',
     hospitalLocal: '',
@@ -49,6 +52,13 @@ export class AgendarPage implements OnInit {
     data: '1 de dezembro de 2026',
     horario: '',
   };
+
+  readonly tiposExame = [
+    { nome: 'Ultrassom', desc: 'Ultrassonografia' },
+    { nome: 'Raio-X', desc: 'Radiografia' },
+    { nome: 'Tomografia', desc: 'Tomografia Computadorizada' },
+    { nome: 'Ressonância Magnética', desc: 'Também chamada de RM' },
+  ];
 
   // Variáveis para controle dinâmico do calendário
   mesAtualIndex: number = 0;
@@ -147,6 +157,19 @@ export class AgendarPage implements OnInit {
     this.agendamento.especialidade = nome;
     this.agendamento.especialidadeDesc = desc;
     this.agendamento.tipo = nome === 'Exames de imagem' ? 'Exame' : 'Consulta médica';
+
+    if (nome !== 'Exames de imagem') {
+      this.agendamento.exame = '';
+      this.agendamento.exameDesc = '';
+      this.etapaExame.set(false);
+    }
+  }
+
+  // Selecionar Tipo de Exame (Etapa 1)
+  selecionarExame(nome: string, desc: string) {
+    this.agendamento.exame = nome;
+    this.agendamento.exameDesc = desc;
+    this.agendamento.tipo = 'Exame';
   }
 
   // Selecionar Hospital / Unidade (Etapa 2)
@@ -192,10 +215,24 @@ export class AgendarPage implements OnInit {
   async proximaEtapa() {
     const etapa = this.etapaAtual();
 
-    if (etapa === 1 && !this.agendamento.especialidade) {
-      await this.exibirToast('Por favor, selecione uma especialidade.', 'danger');
-      return;
+    if (etapa === 1) {
+      if (!this.agendamento.especialidade) {
+        await this.exibirToast('Por favor, selecione uma especialidade.', 'danger');
+        return;
+      }
+
+      if (this.agendamento.especialidade === 'Exames de imagem') {
+        if (!this.etapaExame()) {
+          this.etapaExame.set(true);
+          return;
+        }
+        if (!this.agendamento.exame) {
+          await this.exibirToast('Por favor, selecione o tipo de exame.', 'danger');
+          return;
+        }
+      }
     }
+
     if (etapa === 2) {
       if (!this.agendamento.idHospital) {
         await this.exibirToast('Por favor, selecione uma unidade.', 'danger');
@@ -205,10 +242,12 @@ export class AgendarPage implements OnInit {
       this.carregarMedicosDoHospital(this.agendamento.idHospital);
       return;
     }
+
     if (etapa === 3 && !this.agendamento.idMedico) {
       await this.exibirToast('Por favor, selecione um profissional.', 'danger');
       return;
     }
+
     if (etapa === 4 && (!this.agendamento.horario || !this.diaSelecionado)) {
       await this.exibirToast('Por favor, selecione o dia e o horário.', 'danger');
       return;
@@ -268,6 +307,10 @@ export class AgendarPage implements OnInit {
 
   etapaAnterior() {
     const etapa = this.etapaAtual();
+    if (etapa === 1 && this.etapaExame()) {
+      this.etapaExame.set(false);
+      return;
+    }
     if (etapa > 1 && etapa < 6) {
       this.etapaAtual.set(etapa - 1);
     } else {
@@ -277,5 +320,9 @@ export class AgendarPage implements OnInit {
 
   voltarInicio() {
     this.router.navigate(['/home']);
+  }
+
+  irParaConsultas() {
+    this.router.navigate(['/consultas']);
   }
 }

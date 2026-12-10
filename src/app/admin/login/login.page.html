@@ -1,0 +1,110 @@
+<ion-content class="admin-login-content" [fullscreen]="true">
+  <!-- Barra superior -->
+  <div class="top-bar">
+    <button type="button" class="back-btn" (click)="voltarParaPaciente()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+      <span>Área do paciente</span>
+    </button>
+
+    <div class="team-badge">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <span>EQUIPE</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho e marca -->
+  <div class="hero-section">
+    <div class="brand-row">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Conecta Saúde</span>
+        <span class="brand-uf">PE</span>
+      </div>
+    </div>
+
+    <h1>Área administrativa</h1>
+    <p class="hero-subtitle">
+      Gestão da rede de atendimento<br />
+      do Conecta Saúde PE.
+    </p>
+  </div>
+
+  <!-- Card principal -->
+  <div class="auth-card">
+    <!-- Seletor Entrar / Cadastrar -->
+    <div class="mode-switcher">
+      <button
+        type="button"
+        class="mode-tab"
+        [class.active]="modo === 'entrar'"
+        (click)="selecionarModo('entrar')">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        <span>Entrar</span>
+      </button>
+
+      <button
+        type="button"
+        class="mode-tab"
+        [class.active]="modo === 'cadastrar'"
+        (click)="irParaCadastro()"> 
+        <ion-icon name="person-outline"></ion-icon>
+        <span>Cadastrar</span>
+      </button>
+    </div>
+
+    <!-- MODO ENTRAR -->
+    <ng-container *ngIf="modo === 'entrar'">
+      <div class="card-heading">
+        <h2>Entre na sua conta</h2>
+        <p>Use seu e-mail institucional para continuar.</p>
+      </div>
+
+      <div class="input-group">
+        <label>E-mail institucional</label>
+        <ion-item lines="none" class="custom-input">
+          <ion-input
+            [(ngModel)]="email"
+            type="email"
+            placeholder="nome@instituicao.com.br">
+          </ion-input>
+        </ion-item>
+      </div>
+
+      <div class="input-group">
+        <label>Senha</label>
+        <ion-item lines="none" class="custom-input">
+          <ion-input
+            [(ngModel)]="senha"
+            [type]="mostrarSenha ? 'text' : 'password'" (keyup.enter)="entrar()"
+            placeholder="Digite sua senha" >
+          </ion-input>
+          <ion-icon
+            slot="end"
+            [name]="mostrarSenha ? 'eye-off-outline' : 'eye-outline'"
+            (click)="alternarVisibilidadeSenha()"
+            class="password-toggle-icon">
+          </ion-icon>
+        </ion-item>
+      </div>
+
+      <ion-button
+        expand="block"
+        class="submit-button"
+        [disabled]="carregando"
+        (click)="entrar()">
+        {{ carregando ? 'Entrando...' : 'Entrar' }}
+        <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+      </ion-button>
+
+      <div class="switch-footer">
+        Ainda não tem cadastro?
+        <a href="#" (click)="$event.preventDefault(); irParaCadastro()">Cadastre-se</a>
+      </div>
+    </ng-container>
+    <div class="bottom-caption">
+      Conecta Saúde PE &nbsp;·&nbsp; Acesso da equipe
+    </div>
+  </div>
+</ion-content>

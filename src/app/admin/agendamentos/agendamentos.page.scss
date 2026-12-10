@@ -1,0 +1,856 @@
+.admin-agendamentos-content {
+  --background: #f5f7fb;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0052cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      img {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+
+      strong {
+        font-size: 15px;
+        color: #0f172a;
+      }
+
+      span {
+        font-size: 10px;
+        font-weight: 700;
+        color: #0052cc;
+        letter-spacing: 0.12em;
+        margin-top: 2px;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .help-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      ion-icon {
+        font-size: 18px;
+      }
+    }
+
+    .avatar-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e8f0fe;
+      color: #0052cc;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.page-container {
+  padding: 16px 8px 84px;
+}
+
+.preview-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+
+  ion-icon {
+    font-size: 18px;
+    color: #0052cc;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #334155;
+
+    strong {
+      color: #0f172a;
+    }
+  }
+}
+
+.page-title-block {
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-left: 10px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #64748b;
+    margin-left: 10px;
+  }
+}
+
+.filters-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+
+  .search-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 0 14px;
+    height: 46px;
+    margin-bottom: 16px;
+
+    ion-icon {
+      font-size: 18px;
+      color: #94a3b8;
+    }
+
+    input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: #0f172a;
+
+      &::placeholder {
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .filter-field {
+    margin-bottom: 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    .select-wrapper,
+    .date-wrapper {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0 12px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+
+      ion-select {
+        width: 100%;
+        font-size: 14px;
+        color: #0f172a;
+      }
+
+      input[type='date'] {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: #334155;
+        font-family: inherit;
+      }
+    }
+  }
+}
+
+.status-tabs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+
+  .status-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+
+    .tab-count {
+      font-size: 11.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    &.active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #0052cc;
+
+      .tab-count {
+        background: #dbeafe;
+        color: #0052cc;
+      }
+    }
+  }
+}
+
+.appointments-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 18px 8px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+
+  .section-head {
+    margin-bottom: 16px;
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+  }
+}
+
+.appointments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.appointment-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px;
+
+  .card-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    .patient-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+
+      .patient-initials {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transform: translateY(-8px);
+      }
+
+      h3 {
+        margin: 0 0 2px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .patient-city {
+        font-size: 12.5px;
+        color: #64748b;
+      }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      &.pendente {
+        background: #fef9e7;
+        color: #b45309;
+
+        .dot {
+          background: #d97706;
+        }
+      }
+
+      &.confirmado {
+        background: #ecfdf5;
+        color: #047857;
+
+        .dot {
+          background: #10b981;
+        }
+      }
+
+      &.realizado {
+        background: #eff6ff;
+        color: #1d4ed8;
+
+        .dot {
+          background: #2563eb;
+        }
+      }
+
+      &.cancelado {
+        background: #fef2f2;
+        color: #b91c1c;
+
+        .dot {
+          background: #ef4444;
+        }
+      }
+    }
+  }
+
+  .service-line {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .hospital-line {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .datetime-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #475569;
+    margin-bottom: 16px;
+
+    ion-icon {
+      font-size: 15px;
+      color: #64748b;
+    }
+  }
+
+  .card-actions-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    &.only-details {
+      justify-content: flex-end;
+    }
+
+    .btn-confirm {
+      border: none;
+      background: transparent;
+      color: #0052cc;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    .btn-details {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #0052cc;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+
+      ion-icon {
+        font-size: 15px;
+      }
+    }
+  }
+}
+
+/* Modal de detalhes do agendamento */
+ion-modal.modal-detalhes-agendamento {
+  --width: calc(100% - 32px);
+  --max-width: 520px;
+  --height: 90%;
+  --max-height: 850px;
+  --border-radius: 22px;
+  --background: #ffffff;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-header {
+  box-shadow: none;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-header-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 14px;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-header-content h2 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-header-content p {
+  margin: 0;
+  color: #64748b;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 23px;
+  padding: 0;
+  cursor: pointer;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-body {
+  --background: #ffffff;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 14px;
+  --padding-bottom: 20px;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-identification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+ion-modal.modal-detalhes-agendamento .protocol-badge {
+  padding: 7px 11px;
+  border: 1px solid #dbe5f2;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #365477;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.pendente {
+  background: #fef9e7;
+  color: #b45309;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.pendente .dot {
+  background: #d97706;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.confirmado {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.confirmado .dot {
+  background: #10b981;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.realizado {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.realizado .dot {
+  background: #2563eb;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.cancelado {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-status.cancelado .dot {
+  background: #ef4444;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-info-card {
+  padding: 15px;
+  margin-bottom: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-info-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-info-card h3 ion-icon {
+  font-size: 16px;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-field:last-child {
+  margin-bottom: 0;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-field span {
+  color: #64748b;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+ion-modal.modal-detalhes-agendamento .detail-field strong {
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+ion-modal.modal-detalhes-agendamento .status-update-card {
+  position: relative;
+  padding: 14px;
+  margin-bottom: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 13px;
+  background: #f2f7ff;
+}
+
+ion-modal.modal-detalhes-agendamento .status-update-card label {
+  display: block;
+  margin-bottom: 9px;
+  color: #365477;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* Campo de atualização de status (seletor nativo estilizado) */
+ion-modal.modal-detalhes-agendamento .status-update-card .native-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-select-wrap.disabled {
+  opacity: 0.6;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-status-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 38px 0 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-status-select:hover:not(:disabled) {
+  border-color: #93c5fd;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-status-select:focus {
+  border-color: #0052cc;
+  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.14);
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-status-select:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .status-update-card
+  .native-select-icon {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: #0052cc;
+  font-size: 16px;
+}
+
+ion-modal.modal-detalhes-agendamento .status-update-card p {
+  margin: 9px 0 0;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+ion-modal.modal-detalhes-agendamento .appointment-timeline {
+  margin-bottom: 18px;
+}
+
+ion-modal.modal-detalhes-agendamento .appointment-timeline h3 {
+  margin: 0 0 14px;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+ion-modal.modal-detalhes-agendamento .timeline-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 0 0 0 2px;
+}
+
+ion-modal.modal-detalhes-agendamento .timeline-item::before {
+  position: absolute;
+  top: 7px;
+  bottom: -8px;
+  left: 4px;
+  width: 1px;
+  background: #dbeafe;
+  content: '';
+}
+
+ion-modal.modal-detalhes-agendamento .timeline-marker {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+ion-modal.modal-detalhes-agendamento .timeline-item strong {
+  color: #334155;
+  font-size: 10px;
+}
+
+ion-modal.modal-detalhes-agendamento
+  .timeline-item
+  span:not(.timeline-marker) {
+  margin-left: 6px;
+  color: #64748b;
+  font-size: 9px;
+}
+
+ion-modal.modal-detalhes-agendamento .timeline-item p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 9.5px;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: #64748b;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-disclaimer ion-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-disclaimer p {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-btn-close,
+ion-modal.modal-detalhes-agendamento .modal-btn-apply {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-btn-close {
+  border: 1px solid #dbe3ef;
+  background: #ffffff;
+  color: #334155;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-btn-apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  background: #0052cc;
+  color: #ffffff;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-btn-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+ion-modal.modal-detalhes-agendamento .modal-btn-apply ion-icon {
+  font-size: 14px;
+}

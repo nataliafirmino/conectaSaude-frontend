@@ -1,5 +1,6 @@
-
 <ion-content class="agendamentos-content" [fullscreen]="true">
+
+  <app-header backButtonText="Voltar"></app-header>
 
   <div class="page-header">
     <div class="header-text">
@@ -18,7 +19,6 @@
       class="seg-btn"
       [class.active]="abaAtiva() === 'proximos'"
       (click)="selecionarAba('proximos')">
-
       Próximos
       <span class="badge-count">
         {{ proximosAgendamentos().length }}
@@ -29,7 +29,6 @@
       class="seg-btn"
       [class.active]="abaAtiva() === 'historico'"
       (click)="selecionarAba('historico')">
-
       Histórico
       <span class="badge-count">
         {{ historicoAgendamentos().length }}
@@ -88,7 +87,6 @@
         <span
           class="status-pill"
           [ngClass]="item.status.toLowerCase()">
-
           <span class="dot"></span>
           {{ item.status }}
         </span>
@@ -191,7 +189,6 @@
           <span
             class="status-pill"
             [ngClass]="item.status.toLowerCase()">
-
             <span class="dot"></span>
             {{ item.status }}
           </span>
@@ -221,7 +218,6 @@
       </div>
     </div>
 
-    <!-- Estado vazio do histórico -->
     <div
       class="empty-state-card"
       *ngIf="
@@ -243,6 +239,7 @@
     </div>
   </div>
 
+  <!-- Modal de Detalhes -->
   <div
     class="custom-modal-backdrop"
     *ngIf="modalDetalhesAberto()"
@@ -274,7 +271,6 @@
         <span
           class="status-pill"
           [ngClass]="item.status.toLowerCase()">
-
           <span class="dot"></span>
           {{ item.status }}
         </span>
@@ -287,12 +283,12 @@
         </div>
 
         <div class="detail-row">
-          <small>Profissional</small>
+          <small>{{ item.tipoAtendimento === 'Exame' ? 'Equipe' : 'Profissional' }}</small>
           <strong>{{ item.profissional }}</strong>
         </div>
 
         <div class="detail-row">
-          <small>Especialidade</small>
+          <small>{{ item.tipoAtendimento === 'Exame' ? 'Tipo de exame' : 'Especialidade' }}</small>
           <strong>{{ item.especialidade }}</strong>
         </div>
 
@@ -315,6 +311,7 @@
     </div>
   </div>
 
+  <!-- Modal de Cancelamento -->
   <div
     class="custom-modal-backdrop"
     *ngIf="modalCancelarAberto()"
@@ -327,7 +324,7 @@
 
       <div class="modal-header">
         <div>
-          <h2>Cancelar consulta?</h2>
+          <h2>{{ item.tipoAtendimento === 'Exame' ? 'Cancelar exame?' : 'Cancelar consulta?' }}</h2>
           <p>
             A vaga será liberada para outra pessoa.
             Você poderá fazer um novo agendamento depois.
@@ -354,18 +351,21 @@
       </div>
 
       <button
-        class="btn-solid-red"f
+        class="btn-solid-red"
         [disabled]="cancelando()"
         (click)="confirmarCancelamento()">
-
-        {{ cancelando() ? 'Cancelando...' : 'Sim, cancelar consulta' }}
+        {{
+          cancelando()
+            ? 'Cancelando...'
+            : (item.tipoAtendimento === 'Exame' ? 'Sim, cancelar exame' : 'Sim, cancelar consulta')
+        }}
       </button>
 
       <button
         class="btn-outline-blue full-width"
         [disabled]="cancelando()"
         (click)="fecharCancelar()">
-        Manter consulta
+        {{ item.tipoAtendimento === 'Exame' ? 'Manter exame' : 'Manter consulta' }}
       </button>
     </div>
   </div>

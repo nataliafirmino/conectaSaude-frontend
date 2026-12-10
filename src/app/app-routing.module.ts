@@ -22,15 +22,29 @@ const routes: Routes = [
     loadChildren: () => import('./agendar/agendar.module')
       .then(m => m.AgendarPageModule)
   },
+
+  // Rotas administrativas
+  {
+    path: 'admin/login',
+    loadChildren: () => import('./admin/login/login.module')
+      .then(m => m.LoginPageModule)
+  },
+  {
+    path: 'admin/cadastro',
+    loadChildren: () => import('./admin/cadastro/cadastro.module')
+      .then(m => m.CadastroPageModule)
+  },
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/footer/footer.module')
+      .then(m => m.FooterPageModule)
+  },
+
   {
     path: '',
     loadChildren: () => import('./menu-inferior/menu-inferior.module')
       .then(m => m.MenuInferiorPageModule)
-  },  {
-    path: 'perfil',
-    loadChildren: () => import('./perfil/perfil.module').then( m => m.PerfilPageModule)
   }
-
 ];
 
 @NgModule({

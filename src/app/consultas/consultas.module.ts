@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 
 import { ConsultasPageRoutingModule } from './consultas-routing.module';
-
+import { ComponentsModule } from '../components/components.module'; 
 import { ConsultasPage } from './consultas.page';
 
 @NgModule({
@@ -13,6 +13,7 @@ import { ConsultasPage } from './consultas.page';
     CommonModule,
     FormsModule,
     IonicModule,
+    ComponentsModule,
     ConsultasPageRoutingModule
   ],
   declarations: [ConsultasPage]

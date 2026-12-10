@@ -1,4 +1,7 @@
 <ion-content class="login-content" [fullscreen]="true">
+  <ng-content>
+    
+  </ng-content>
   <div class="header-section">
     <div class="logo-container">
       <div class="app-icon">
@@ -50,7 +53,7 @@
     </div>
 
     <div class="register-link">
-      Ainda não tem cadastro? <a href="#" (click)="$event.preventDefault(); irParaCadastro()">Criar conta</a>
+      Ainda não tem cadastro? <a routerLink="/admin/cadastro">Criar conta</a>
     </div>
 
     <div class="security-badge">
@@ -59,7 +62,7 @@
     </div>
 
     <div class="admin-link">
-      <a href="#" (click)="$event.preventDefault()">Acessar área administrativa</a>
+      <a routerLink="/admin/login">Acessar área administrativa</a>
     </div>
   </div>
 </ion-content>

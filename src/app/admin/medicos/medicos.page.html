@@ -1,0 +1,266 @@
+<ion-content class="admin-medicos-content" [fullscreen]="true">
+  <!-- Topo -->
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <strong>Conecta Saúde</strong>
+        <span>PE</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <!-- Título e botão principal -->
+    <div class="page-title-block">
+      <h1>Médicos</h1>
+      <p>Gerencie o corpo clínico, seus vínculos e a disponibilidade de atendimento.</p>
+    </div>
+
+    <ion-button class="btn-cadastrar" (click)="cadastrarMedicoMock()">
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Cadastrar médico
+    </ion-button>
+
+    <!-- Busca -->
+    <div class="search-card">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        [ngModel]="termoBusca()"
+        (ngModelChange)="termoBusca.set($event)"
+        placeholder="Buscar nome, CRM ou especialidade..." />
+    </div>
+
+    <!-- Filtro por hospital -->
+    <div class="filter-select-card">
+      <ion-select
+        interface="popover"
+        [ngModel]="hospitalSelecionado()"
+        (ngModelChange)="hospitalSelecionado.set($event)">
+        <ion-select-option value="TODOS">Todos os hospitais</ion-select-option>
+        <ion-select-option *ngFor="let hosp of hospitaisOpcoes()" [value]="hosp">
+          {{ hosp }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+
+    <!-- Abas de status -->
+    <div class="status-tabs">
+      <button
+        type="button"
+        class="status-tab"
+        [class.active]="filtroStatus() === 'TODOS'"
+        (click)="selecionarStatus('TODOS')">
+        <span>Todos</span>
+        <span class="tab-count">{{ totalTodos() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="status-tab"
+        [class.active]="filtroStatus() === 'ATIVOS'"
+        (click)="selecionarStatus('ATIVOS')">
+        <span>Ativos</span>
+        <span class="tab-count">{{ totalAtivos() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="status-tab"
+        [class.active]="filtroStatus() === 'INATIVOS'"
+        (click)="selecionarStatus('INATIVOS')">
+        <span>Inativos</span>
+        <span class="tab-count">{{ totalInativos() }}</span>
+      </button>
+    </div>
+
+    <!-- Contador -->
+    <p class="results-count">
+      {{ medicosFiltrados().length }} {{ medicosFiltrados().length === 1 ? 'profissional encontrado' : 'profissionais encontrados' }}
+    </p>
+
+    <!-- Lista de médicos -->
+    <div class="doctors-list">
+      <article class="doctor-card" *ngFor="let medico of medicosFiltrados()">
+        <div class="doctor-top-row">
+          <div class="doctor-identity">
+            <div class="doctor-initials">{{ medico.iniciais }}</div>
+            <div class="doctor-main-info">
+              <h2>{{ medico.nome }}</h2>
+              <p class="crm-spec">{{ medico.crm }} · {{ medico.especialidade }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="more-btn"
+            aria-label="Mais ações"
+            (click)="abrirAcoesMedico(medico)">
+            <ion-icon name="ellipsis-horizontal"></ion-icon>
+          </button>
+        </div>
+
+        <div class="doctor-hospital-row">
+          <ion-icon name="business-outline"></ion-icon>
+          <span>{{ medico.hospital }}</span>
+        </div>
+
+        <div class="doctor-bottom-row">
+          <span class="schedule-text">{{ medico.disponibilidade }}</span>
+
+          <span class="status-pill" [class.ativo]="medico.ativo" [class.inativo]="!medico.ativo">
+            <span class="status-dot"></span>
+            {{ medico.ativo ? 'Ativo' : 'Inativo' }}
+          </span>
+        </div>
+      </article>
+    </div>
+  </div>
+</ion-content>
+
+<!-- MODAL: CADASTRAR MÉDICO -->
+<ion-modal class="medico-modal" [isOpen]="modalCadastroAberto" (didDismiss)="fecharModalCadastro()">
+  <ng-template>
+    <div class="modal-card modal-scroll">
+      <div class="modal-header">
+        <div>
+          <h2>Cadastrar médico</h2>
+          <p>Vincule o profissional a uma unidade e informe sua disponibilidade de atendimento.</p>
+        </div>
+        <button type="button" class="btn-close-circle" aria-label="Fechar" (click)="fecharModalCadastro()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="modal-body-scroll">
+        <!-- Nome do profissional -->
+        <div class="form-field">
+          <label class="field-label">Nome do profissional <span class="req">*</span></label>
+          <input
+            type="text"
+            class="field-control active-ring"
+            [(ngModel)]="novoMedico.nome"
+            placeholder="Ex.: Dra. Mariana Costa" />
+        </div>
+
+        <!-- CRM / UF -->
+        <div class="form-field">
+          <label class="field-label">CRM <span class="req">*</span></label>
+          <div class="crm-input-row">
+            <input
+              type="text"
+              class="field-control crm-uf-input"
+              [(ngModel)]="novoMedico.ufCrm"
+              (input)="formatarUfCrm($event)"
+              maxlength="2"
+              placeholder="PE" />
+            <input
+              type="text"
+              class="field-control"
+              [(ngModel)]="novoMedico.crm"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="Ex.: 18742" />
+          </div>
+          <small class="field-helper">Informe a UF (2 letras) e de 4 a 6 dígitos, sem pontuação.</small>
+        </div>
+
+        <!-- Situação do profissional -->
+        <div class="form-field">
+          <label class="field-label">Situação do profissional <span class="req">*</span></label>
+          <div class="select-box">
+            <select class="field-control" [(ngModel)]="novoMedico.situacao">
+              <option value="ATIVO">Ativo</option>
+              <option value="INATIVO">Inativo</option>
+            </select>
+            <ion-icon name="chevron-down-outline" class="select-arrow"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Hospital vinculado -->
+        <div class="form-field">
+          <label class="field-label">Hospital vinculado <span class="req">*</span></label>
+          <div class="select-box">
+            <select
+              class="field-control"
+              [ngModel]="hospitalModalId()"
+              (ngModelChange)="aoSelecionarHospitalModal($event)">
+              <option [ngValue]="null" disabled>Selecione uma unidade</option>
+              <option *ngFor="let h of hospitaisAtivosModal()" [ngValue]="h.id">
+                {{ h.nome }}
+              </option>
+            </select>
+            <ion-icon name="chevron-down-outline" class="select-arrow"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Especialidade -->
+        <div class="form-field">
+          <label class="field-label">Especialidade <span class="req">*</span></label>
+          <div class="select-box">
+            <select
+              class="field-control"
+              [(ngModel)]="novoMedico.especialidade"
+              [disabled]="!hospitalModalId() || especialidadesModal().length === 0">
+              <option value="" disabled>
+                {{
+                  !hospitalModalId()
+                    ? 'Selecione primeiro o hospital'
+                    : especialidadesModal().length === 0
+                      ? 'Hospital sem especialidades cadastradas'
+                      : 'Selecione uma especialidade'
+                }}
+              </option>
+              <option *ngFor="let esp of especialidadesModal()" [value]="esp">
+                {{ esp }}
+              </option>
+            </select>
+            <ion-icon name="chevron-down-outline" class="select-arrow"></ion-icon>
+          </div>
+          <small class="field-helper">
+            Exibe apenas as especialidades configuradas no hospital selecionado.
+          </small>
+        </div>
+
+        <!-- Dias de atendimento -->
+        <div class="form-field">
+          <label class="field-label">Dias de atendimento <span class="req">*</span></label>
+          <small class="field-helper block-helper">
+            Selecione os dias em que o profissional atende nesta unidade.
+          </small>
+
+          <div class="days-row">
+            <button
+              type="button"
+              class="day-btn"
+              *ngFor="let dia of diasAtendimentoModal"
+              [class.checked]="dia.selecionado"
+              (click)="dia.selecionado = !dia.selecionado">
+              <span class="check-square">
+                <ion-icon *ngIf="dia.selecionado" name="checkmark-outline"></ion-icon>
+              </span>
+              <span>{{ dia.label }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button type="button" class="btn-secondary-outline" (click)="fecharModalCadastro()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-primary-solid"
+          [disabled]="salvandoCadastro"
+          (click)="confirmarCadastroMedico()">
+          <ion-icon name="add-outline"></ion-icon>
+          <span>{{ salvandoCadastro ? 'Salvando...' : 'Cadastrar' }}</span>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

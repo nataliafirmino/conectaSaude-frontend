@@ -52,12 +52,10 @@
       <p>Carregando seu próximo agendamento...</p>
     </div>
 
-    <div class="next-appt-card"
-      *ngIf="!carregandoProximo() && proximoAgendamento() as proximo">
-
+    <div class="next-appt-card" *ngIf="!carregandoProximo() && proximoAgendamento() as proximo">
       <div class="card-top">
         <div class="type-label">
-          <ion-icon name="medkit-outline"></ion-icon>
+          <ion-icon [name]="proximo.icone"></ion-icon>
           <span>{{ proximo.tipo }}</span>
         </div>
 
@@ -73,7 +71,6 @@
       <p class="specialty">{{ proximo.especialidade }}</p>
 
       <div class="datetime-box">
-
         <div class="dt-item">
           <ion-icon name="calendar-outline"></ion-icon>
           <span>{{ proximo.data }}</span>
@@ -83,7 +80,6 @@
           <ion-icon name="time-outline"></ion-icon>
           <span>{{ proximo.horario }}</span>
         </div>
-
       </div>
 
       <div class="card-footer-link">
@@ -92,7 +88,6 @@
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </button>
       </div>
-
     </div>
 
     <div class="next-appt-card empty-state" *ngIf="!carregandoProximo() && !proximoAgendamento()">
@@ -105,12 +100,6 @@
       <p *ngIf="mensagemErro()">
         {{ mensagemErro() }}
       </p>
-
-      <button class="btn-details-link" routerLink="/agendar">
-        Agendar agora
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-      </button>
     </div>
-
   </div>
 </ion-content>

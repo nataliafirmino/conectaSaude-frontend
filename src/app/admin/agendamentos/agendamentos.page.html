@@ -1,0 +1,244 @@
+<ion-content class="admin-agendamentos-content" [fullscreen]="true">
+  <!-- Topo -->
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <strong>Conecta Saúde</strong>
+        <span>PE</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <!-- Título e subtítulo -->
+    <div class="page-title-block">
+      <h1>Agendamentos</h1>
+      <p>Acompanhe consultas e exames dos pacientes do interior de Pernambuco.</p>
+    </div>
+
+    <!-- Caixa de filtros -->
+    <section class="filters-box">
+      <div class="search-card">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" [ngModel]="termoBusca()" (ngModelChange)="termoBusca.set($event)"
+          placeholder="Buscar paciente..." />
+      </div>
+      <div class="status-tabs-wrap">
+        <button type="button" class="status-tab" [class.active]="filtroStatus() === 'TODOS'"
+          (click)="selecionarStatus('TODOS')">
+          <span>Todos</span>
+          <span class="tab-count">{{ totalTodos() }}</span>
+        </button>
+
+        <button type="button" class="status-tab" [class.active]="filtroStatus() === 'Pendente'"
+          (click)="selecionarStatus('Pendente')">
+          <span>Pendente</span>
+          <span class="tab-count">{{ totalPendentes() }}</span>
+        </button>
+
+        <button type="button" class="status-tab" [class.active]="filtroStatus() === 'Confirmado'"
+          (click)="selecionarStatus('Confirmado')">
+          <span>Confirmado</span>
+          <span class="tab-count">{{ totalConfirmados() }}</span>
+        </button>
+
+        <button type="button" class="status-tab" [class.active]="filtroStatus() === 'Realizado'"
+          (click)="selecionarStatus('Realizado')">
+          <span>Realizado</span>
+          <span class="tab-count">{{ totalRealizados() }}</span>
+        </button>
+
+        <button type="button" class="status-tab" [class.active]="filtroStatus() === 'Cancelado'"
+          (click)="selecionarStatus('Cancelado')">
+          <span>Cancelado</span>
+          <span class="tab-count">{{ totalCancelados() }}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="appointments-section">
+      <div class="section-head">
+        <h2>Agendamentos da rede</h2>
+        <p>
+          {{ agendamentosFiltrados().length }}
+          {{ agendamentosFiltrados().length === 1 ? 'atendimento encontrado' : 'atendimentos encontrados' }}
+        </p>
+      </div>
+
+      <div class="appointments-list">
+        <article class="appointment-card" *ngFor="let item of agendamentosFiltrados()">
+          <div class="card-top-row">
+            <div class="patient-info">
+              <div class="patient-initials">{{ item.iniciais }}</div>
+              <div>
+                <h3>{{ item.paciente }}</h3>
+                <span class="patient-city">{{ item.cidade }}</span>
+              </div>
+            </div>
+
+            <span class="status-pill" [class.pendente]="item.status === 'Pendente'"
+              [class.confirmado]="item.status === 'Confirmado'" [class.realizado]="item.status === 'Realizado'"
+              [class.cancelado]="item.status === 'Cancelado'">
+              <span class="dot"></span>
+              {{ item.status }}
+            </span>
+          </div>
+
+          <p class="service-line">{{ item.especialidade }} &nbsp;·&nbsp; {{ item.tipo }}</p>
+          <p class="hospital-line">{{ item.hospital }}</p>
+
+          <div class="datetime-line">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ item.dataCurta }} &nbsp;·&nbsp; {{ item.hora }}</span>
+          </div>
+
+          <div class="card-actions-row" [class.only-details]="item.status !== 'Pendente'">
+            <button *ngIf="item.status === 'Pendente'" type="button" class="btn-confirm"
+              (click)="confirmarAgendamento(item)">
+              Confirmar
+            </button>
+
+            <button type="button" class="btn-details" (click)="verDetalhes(item)">
+              <span>Detalhes</span>
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</ion-content>
+
+
+<!-- Modal de detalhes do agendamento -->
+<ion-modal [isOpen]="modalDetalhesAberto()" [backdropDismiss]="false" [showBackdrop]="true"
+  cssClass="modal-detalhes-agendamento" (didDismiss)="fecharDetalhes()">
+  <ng-template>
+    <ng-container *ngIf="itemSelecionado() as item">
+
+      <!-- Cabeçalho -->
+      <ion-header class="modal-header">
+        <div class="modal-header-content">
+          <div>
+            <h2>Detalhes do agendamento</h2>
+            <p>Confira o atendimento e atualize sua situação na prévia administrativa.</p>
+          </div>
+
+          <button type="button" class="modal-close" (click)="fecharDetalhes()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      </ion-header>
+
+      <!-- Conteúdo -->
+      <ion-content class="modal-body">
+
+        <div class="modal-identification">
+          <span class="protocol-badge">{{ item.protocolo }}</span>
+
+          <span class="modal-status" [class.pendente]="item.status === 'Pendente'"
+            [class.confirmado]="item.status === 'Confirmado'" [class.realizado]="item.status === 'Realizado'"
+            [class.cancelado]="item.status === 'Cancelado'">
+            <span class="dot"></span>
+            {{ item.status }}
+          </span>
+        </div>
+
+        <!-- Dados do paciente -->
+        <section class="detail-info-card">
+          <h3>
+            <ion-icon name="person-outline"></ion-icon>
+            Paciente
+          </h3>
+
+          <div class="detail-field">
+            <span>Nome</span>
+            <strong>{{ item.paciente }}</strong>
+          </div>
+
+          <div class="detail-field">
+            <span>Cidade de origem</span>
+            <strong>{{ item.cidade }}</strong>
+          </div>
+        </section>
+
+        <!-- Dados do atendimento -->
+        <section class="detail-info-card">
+          <h3>
+            <ion-icon name="medkit-outline"></ion-icon>
+            Atendimento
+          </h3>
+
+          <div class="detail-field">
+            <span>Tipo e especialidade</span>
+            <strong>{{ item.tipo }} · {{ item.especialidade }}</strong>
+          </div>
+
+          <div class="detail-field">
+            <span>Hospital</span>
+            <strong>{{ item.hospital }}</strong>
+          </div>
+
+          <div class="detail-field">
+            <span>Profissional</span>
+            <strong>{{ item.profissional }}</strong>
+          </div>
+
+          <div class="detail-field">
+            <span>Data e horário</span>
+            <strong>{{ item.dataCompleta }} · {{ item.hora }}</strong>
+          </div>
+        </section>
+
+        <!-- Atualização do status -->
+        <section class="status-update-card">
+          <label for="status-agendamento">
+            Atualizar status do agendamento
+          </label>
+
+          <div class="native-select-wrap" [class.disabled]="item.status === 'Realizado' || item.status === 'Cancelado'">
+            <select id="status-agendamento" class="native-status-select" [value]="statusSelecionado()"
+              [disabled]="item.status === 'Realizado' || item.status === 'Cancelado'"
+              (change)="statusSelecionado.set($any($event.target).value)">
+              <option value="" disabled>Selecione uma ação</option>
+              <option *ngFor="let opcao of opcoesStatus(item)" [value]="opcao.valor">
+                {{ opcao.texto }}
+              </option>
+            </select>
+            <ion-icon name="chevron-down-outline" class="native-select-icon"></ion-icon>
+          </div>
+
+          <p>
+            A conclusão só fica disponível a partir da data do atendimento.
+            A atualização será registrada no sistema.
+          </p>
+        </section>
+
+        <div class="modal-disclaimer">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          <p>
+            Dados apresentados conforme as informações disponíveis no sistema.
+          </p>
+        </div>
+
+      </ion-content>
+
+      <!-- Rodapé -->
+      <ion-footer class="modal-footer">
+        <button type="button" class="modal-btn-close" (click)="fecharDetalhes()">
+          Fechar
+        </button>
+
+        <button type="button" class="modal-btn-apply" [disabled]="!statusSelecionado()"
+          (click)="aplicarAlteracao(item)">
+          <ion-icon name="checkmark-outline"></ion-icon>
+          Aplicar alteração
+        </button>
+      </ion-footer>
+
+    </ng-container>
+  </ng-template>
+</ion-modal>

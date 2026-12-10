@@ -1,0 +1,198 @@
+<ion-content class="admin-hospitais-content" [fullscreen]="true">
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <img src="assets/logo.svg" alt="Conecta Saúde PE" />
+      </div>
+      <div class="brand-text">
+        <strong>Conecta Saúde</strong>
+        <span>PE</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="help-btn" aria-label="Ajuda">
+        <ion-icon name="help-circle-outline"></ion-icon>
+      </button>
+      <div class="avatar-pill">AS</div>
+    </div>
+  </header>
+
+  <div class="page-container">
+
+    <div class="page-title-block">
+      <h1>Hospitais</h1>
+      <p>Organize as unidades e as especialidades da rede de atendimento.</p>
+    </div>
+
+    <ion-button class="btn-cadastrar" (click)="abrirModalCadastro()">
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Cadastrar hospital
+    </ion-button>
+
+    <div class="search-card">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="text" [ngModel]="termoBusca()" (ngModelChange)="termoBusca.set($event)"
+        placeholder="Buscar por nome ou endereço..." />
+    </div>
+
+    <div class="status-tabs">
+      <button type="button" class="status-tab" [class.active]="filtroStatus() === 'TODOS'"
+        (click)="selecionarStatus('TODOS')">
+        <span>Todos</span>
+        <span class="tab-count">{{ totalTodos() }}</span>
+      </button>
+
+      <button type="button" class="status-tab" [class.active]="filtroStatus() === 'ATIVOS'"
+        (click)="selecionarStatus('ATIVOS')">
+        <span>Ativos</span>
+        <span class="tab-count">{{ totalAtivos() }}</span>
+      </button>
+
+      <button type="button" class="status-tab" [class.active]="filtroStatus() === 'INATIVOS'"
+        (click)="selecionarStatus('INATIVOS')">
+        <span>Inativos</span>
+        <span class="tab-count">{{ totalInativos() }}</span>
+      </button>
+    </div>
+
+    <p class="results-count">
+      {{ hospitaisFiltrados().length }} {{ hospitaisFiltrados().length === 1 ? 'unidade encontrada' : 'unidades
+      encontradas' }}
+    </p>
+
+    <div class="hospitals-list">
+      <article class="hospital-card" *ngFor="let hospital of hospitaisFiltrados()">
+        <div class="hospital-top-row">
+          <div class="hospital-icon-box">
+            <ion-icon name="business-outline"></ion-icon>
+          </div>
+
+          <button type="button" class="more-btn" aria-label="Mais ações" (click)="abrirAcoesHospital(hospital)">
+            <ion-icon name="ellipsis-horizontal"></ion-icon>
+          </button>
+        </div>
+
+        <div class="status-row">
+          <span class="status-pill" [class.ativo]="hospital.ativo" [class.inativo]="!hospital.ativo">
+            <span class="status-dot"></span>
+            {{ hospital.ativo ? 'Ativo' : 'Inativo' }}
+          </span>
+        </div>
+
+        <h2 class="hospital-name">{{ hospital.nome }}</h2>
+
+        <div class="hospital-location">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>{{ hospital.endereco }}</span>
+        </div>
+
+        <div class="specialties-row">
+          <span class="specialty-chip" *ngFor="let esp of hospital.especialidades">
+            {{ esp }}
+          </span>
+        </div>
+
+        <div class="hospital-footer-metrics">
+          <div class="metric-item">
+            <ion-icon name="medkit-outline"></ion-icon>
+            <span>{{ hospital.totalMedicos }} médicos</span>
+          </div>
+
+          <div class="metric-item">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>{{ hospital.ativosNaAgenda }} ativos na agenda</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <ion-modal [isOpen]="modalCadastroAberto()" (didDismiss)="fecharModalCadastro()">
+    <ng-template>
+      <div class="hospital-modal-card">
+        <div class="modal-top-header">
+          <div>
+            <h2>Cadastrar hospital</h2>
+            <p>Organize as informações da unidade e as especialidades oferecidas.</p>
+          </div>
+          <button type="button" class="modal-close-btn" aria-label="Fechar modal" (click)="fecharModalCadastro()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="modal-scroll-body">
+          <div class="form-field">
+            <label for="nomeUnidade">Nome da unidade <span class="req">*</span></label>
+            <input id="nomeUnidade" type="text" class="field-input"
+              [class.invalid]="tentouSalvarModal() && !nomeUnidade().trim()" [ngModel]="nomeUnidade()"
+              (ngModelChange)="nomeUnidade.set($event)" placeholder="Ex.: Hospital da Restauração" />
+          </div>
+
+          <div class="form-field">
+            <label for="telefoneUnidade">Telefone da unidade <span class="req">*</span></label>
+            <input id="telefoneUnidade" type="tel" class="field-input"
+              [class.invalid]="tentouSalvarModal() && !telefoneUnidade().trim()" [ngModel]="telefoneUnidade()"
+              (ngModelChange)="telefoneUnidade.set($event)" placeholder="(81) 3333-0000" />
+          </div>
+
+          <div class="form-field">
+            <label for="enderecoUnidade">Endereço <span class="req">*</span></label>
+            <input id="enderecoUnidade" type="text" class="field-input"
+              [class.invalid]="tentouSalvarModal() && !enderecoUnidade().trim()" [ngModel]="enderecoUnidade()"
+              (ngModelChange)="enderecoUnidade.set($event)" placeholder="Rua, número, bairro, cidade - UF" />
+          </div>
+
+          <div class="form-field">
+            <label for="emailUnidade">E-mail de contato</label>
+            <input id="emailUnidade" type="email" class="field-input" [ngModel]="emailUnidade()"
+              (ngModelChange)="emailUnidade.set($event)" placeholder="contato@instituicao.com.br" />
+            <span class="field-helper">Opcional.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="situacaoUnidade">Situação da unidade <span class="req">*</span></label>
+            <select id="situacaoUnidade" class="field-select" [ngModel]="situacaoUnidade()"
+              (ngModelChange)="situacaoUnidade.set($event)">
+              <option value="ATIVA">Ativa</option>
+              <option value="INATIVA">Inativa</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Especialidades disponíveis <span class="req">*</span></label>
+            <p class="field-subhelper">
+              Os médicos só poderão ser vinculados às especialidades selecionadas.
+            </p>
+
+            <div class="specialties-checklist"
+              [class.invalid-box]="tentouSalvarModal() && especialidadesSelecionadas().length === 0">
+              <button type="button" class="specialty-checkbox-row" *ngFor="let esp of especialidadesDisponiveis()"
+                (click)="alternarEspecialidade(esp)">
+                <span class="custom-checkbox" [class.checked]="especialidadeMarcada(esp)">
+                  <ion-icon *ngIf="especialidadeMarcada(esp)" name="checkmark-outline"></ion-icon>
+                </span>
+                <span class="checkbox-label">{{ esp }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="session-info-box">
+            <ion-icon name="information-circle-outline"></ion-icon>
+            <span>O cadastro será salvo diretamente no sistema.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-cancelar-modal" (click)="fecharModalCadastro()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-confirmar-modal" [disabled]="salvando()" (click)="salvarNovoHospital()">
+            <ion-icon name="add-outline"></ion-icon>
+            <span>{{ salvando() ? 'Salvando...' : 'Cadastrar hospital' }}</span>
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

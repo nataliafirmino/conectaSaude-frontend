@@ -30,28 +30,60 @@ export interface ConsultaPayload {
   idMedico: number;
 }
 
+
 export interface ConsultaResponse {
   id: number;
+  protocolo?: string;
+
+  // Campos retornados pelo DTO do backend
   tipo: string;
   dataAgendamento: string;
   horaAgendamento: string;
-  status: 'AGENDADA' | 'CANCELADA' | 'REALIZADA';
-  idPaciente: number;
-  nomePaciente: string;
-  idHospital: number;
+  status: 'AGENDADA' | 'CONFIRMADA' | 'CANCELADA' | 'REALIZADA';
+
+  nomePaciente?: string;
+  cidadePaciente?: string;
+
   nomeHospital: string;
-  idMedico: number;
   nomeMedico: string;
   especialidadeMedico: string;
+
+  // Campos opcionais para compatibilidade com outros formatos
+  tipoAtendimento?: string;
+  especialidade?: string;
+  dataHora?: string;
+
+  idPaciente?: number;
+  paciente?: {
+    id?: number;
+    nome?: string;
+    cidadeOrigem?: string;
+    cidade?: string;
+  };
+
+  idHospital?: number;
+  hospital?: {
+    id?: number;
+    nome?: string;
+    endereco?: string;
+    bairro?: string;
+  };
+
+  idMedico?: number;
+  medico?: {
+    id?: number;
+    nome?: string;
+    especialidade?: string;
+  };
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ConsultaService {
   private readonly apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   listarHospitaisAtivos(): Observable<HospitalItem[]> {
     return this.http.get<HospitalItem[]>(
@@ -75,9 +107,24 @@ export class ConsultaService {
     );
   }
 
+  listarTodas(): Observable<ConsultaResponse[]> {
+    return this.http.get<ConsultaResponse[]>(
+      `${this.apiUrl}/consulta`,
+      { withCredentials: true }
+    );
+  }
+
   listarPorPaciente(idPaciente: number): Observable<ConsultaResponse[]> {
     return this.http.get<ConsultaResponse[]>(
       `${this.apiUrl}/consulta/paciente/${idPaciente}`,
+      { withCredentials: true }
+    );
+  }
+
+  atualizarStatus(id: number, status: 'AGENDADA' | 'CONFIRMADA' |'CANCELADA' | 'REALIZADA'): Observable<ConsultaResponse> {
+    return this.http.patch<ConsultaResponse>(
+      `${this.apiUrl}/consulta/${id}/status`,
+      { status },
       { withCredentials: true }
     );
   }
